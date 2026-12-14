@@ -3,8 +3,8 @@ endDate: '2026-11-14'
 format: vr
 
 summary:
-  ja: VRChat 上の会場で開催する、12名の作家による VR 総合美術展。会期中はいつでも入場でき、作家本人が会場に立つ在廊イベントを2回行う。
-  en: A group VR art exhibition by 12 artists, held in a venue on VRChat. Open at any time during the run, with two artist talks in the venue.
+  ja: VRChat 上の会場で開催した、12名の作家による VR 総合美術展。来場者は1,000人を超え、作家本人が会場に立つ在廊イベントを2回行った。大賞の WESON賞は、やぐっか『羽やすめ』。
+  en: A group VR art exhibition by 12 artists, held in a venue on VRChat. It welcomed over 1,000 visitors and featured two artist talks in the venue. The WESON Prize went to “Hane Yasume” by Yagukka.
 
 image: /images/artlink/2026/talk.jpg
 keyVisual:
@@ -59,8 +59,4 @@ artists:
   - { name: { ja: MIU } }
 
 announcementSlug: artlink-2026-announcement
-
-# 会期が終わったら消し、開催報告を書いたら reportSlug を追加する
-notice:
-  ja: 開催内容は変更になる場合があります。最新情報は公式 SNS でお知らせします。
-  en: Details may change. Updates are posted on our official social channels.
+reportSlug: artlink-2026-report
