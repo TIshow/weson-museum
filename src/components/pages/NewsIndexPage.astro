@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
+import NewsTabs from '@components/NewsTabs.astro';
 import { getCollection } from 'astro:content';
 
 interface Props { lang: 'ja' | 'en' }
@@ -39,6 +40,7 @@ const t = {
   lang={isEn ? 'en' : undefined}
 >
   <div class="container page-wrap">
+    <NewsTabs lang={lang} current="news" />
 
     <header class="page-header">
       <span class="accent-line"></span>

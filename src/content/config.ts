@@ -225,10 +225,32 @@ const artlinkCollection = defineCollection({
   }),
 });
 
+// ------------------------------------------------------------
+// Journal / 読みもの（作家インタビュー・事例・解説など、時間が経っても読まれる記事）
+// ニュース（告知・報告）とは役割を分ける。ja / en は news と同じく別コレクションで、slug を揃える
+// ------------------------------------------------------------
+const journalSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  pubDate: z.date(),
+  updatedDate: z.date().optional(),
+  category: z.enum(['interview', 'case', 'guide', 'essay']),
+  tags: z.array(z.string()).default([]),
+  draft: z.boolean().default(false),
+  ogImage: z.string().optional(),
+  /** 記事末尾に出す関連ページ。path はロケール非依存（例: '/artists/tomoya-uemura/'）、label はその記事の言語で書く */
+  related: z.array(z.object({ path: z.string(), label: z.string() })).default([]),
+});
+
+const journalCollection = defineCollection({ type: 'content', schema: journalSchema });
+const journalEnCollection = defineCollection({ type: 'content', schema: journalSchema });
+
 export const collections = {
   news: newsCollection,
   'news-en': newsEnCollection,
   exhibitions: exhibitionsCollection,
   artists: artistsCollection,
   artlink: artlinkCollection,
+  journal: journalCollection,
+  'journal-en': journalEnCollection,
 };

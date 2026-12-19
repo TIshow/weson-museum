@@ -1,0 +1,54 @@
+---
+// /news/ と /media/ の上部に置くタブ。ナビの「News」は両方を含む
+import { localizedPath, type Locale } from '@i18n/config';
+import { useTranslations } from '@i18n/ui';
+
+interface Props {
+  lang: Locale;
+  current: 'news' | 'media';
+}
+
+const { lang, current } = Astro.props;
+const t = useTranslations(lang).newsTabs;
+const tabs = [
+  { key: 'news', label: t.news, href: localizedPath(lang, '/news/') },
+  { key: 'media', label: t.media, href: localizedPath(lang, '/media/') },
+] as const;
+---
+
+<nav class="news-tabs" aria-label={t.aria}>
+  {tabs.map(tab => (
+    <a href={tab.href} class:list={['news-tab', { 'is-current': tab.key === current }]} aria-current={tab.key === current ? 'page' : undefined}>
+      {tab.label}
+    </a>
+  ))}
+</nav>
+
+<style>
+  .news-tabs {
+    display: flex;
+    gap: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--space-12);
+  }
+
+  .news-tab {
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    text-decoration: none;
+  }
+
+  .news-tab:hover {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .news-tab.is-current {
+    color: var(--color-text);
+    border-bottom-color: var(--color-accent);
+  }
+</style>

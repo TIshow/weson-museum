@@ -1,0 +1,108 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { formatDate, localizedPath, type Locale } from '@i18n/config';
+import { useTranslations } from '@i18n/ui';
+import type { JournalEntry } from '@lib/journal';
+
+interface Props {
+  lang: Locale;
+  entry: JournalEntry;
+  /** 英語ページで、英語版が無く日本語版を出しているとき */
+  jaOnly: boolean;
+}
+
+const { lang, entry, jaOnly } = Astro.props;
+const ui = useTranslations(lang);
+const t = ui.journal;
+const d = entry.data;
+const { Content } = await entry.render();
+
+const indexHref = localizedPath(lang, '/journal/');
+const related = d.related.map(r => ({ label: r.label, href: localizedPath(lang, r.path) }));
+const pageUrl = new URL(localizedPath(lang, `/journal/${entry.slug}/`), Astro.site).toString();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.pubDate.toISOString(),
+  ...(d.updatedDate && { dateModified: d.updatedDate.toISOString() }),
+  url: pageUrl,
+  ...(d.ogImage && { image: new URL(d.ogImage, Astro.site).toString() }),
+  publisher: { '@id': 'https://weson-museum.com/#organization' },
+  inLanguage: jaOnly ? 'ja' : lang,
+  keywords: d.tags.join(', '),
+};
+---
+
+<BaseLayout title={`${d.title} — WESON MUSEUM`} description={d.description} ogImage={d.ogImage} ogImageAlt={d.title} lang={lang}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <article class="container article-wrap">
+    <nav class="breadcrumb" aria-label={ui.common.breadcrumbAria}>
+      <ol>
+        <li><a href={localizedPath(lang, '/')}>{ui.common.home}</a></li>
+        <li><a href={indexHref}>{t.title}</a></li>
+        <li aria-current="page">{d.title}</li>
+      </ol>
+    </nav>
+
+    <header class="article-header">
+      <div class="article-meta">
+        <span class="tag">{t.categories[d.category]}</span>
+        <time class="mono-label article-date" datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate, lang)}</time>
+      </div>
+      <span class="accent-line"></span>
+      <h1 class="article-title">{d.title}</h1>
+      <p class="article-desc">{d.description}</p>
+      {jaOnly && t.jaOnlyNote && <p class="article-note mono-label">{t.jaOnlyNote}</p>}
+    </header>
+
+    <div class="article-body prose" lang={jaOnly ? 'ja' : undefined}>
+      <Content />
+    </div>
+
+    {related.length > 0 && (
+      <aside class="article-related" aria-labelledby="related-heading">
+        <h2 id="related-heading" class="mono-label">{t.related}</h2>
+        <ul role="list">
+          {related.map(r => <li><a href={r.href}>{r.label} →</a></li>)}
+        </ul>
+      </aside>
+    )}
+
+    <footer class="article-footer">
+      <a href={indexHref} class="btn btn-outline">{t.backToIndex}</a>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-wrap { padding-block: var(--space-12) var(--space-24); max-width: 860px; }
+  .article-header { margin-bottom: var(--space-12); }
+  .article-meta { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6); }
+  .article-date { color: var(--color-text-muted); }
+  .accent-line { margin-bottom: var(--space-6); }
+  .article-title { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 300; letter-spacing: var(--tracking-wide); line-height: 1.4; margin-bottom: var(--space-6); }
+  .article-desc { font-size: var(--text-base); color: var(--color-text-muted); line-height: 1.9; border-left: 2px solid var(--color-border-bright); padding-left: var(--space-6); }
+  .article-note { margin-top: var(--space-4); color: var(--color-text-muted); }
+
+  .prose { border-top: 1px solid var(--color-border); padding-top: var(--space-12); }
+  .prose :global(p) { line-height: 2; color: var(--color-text-muted); margin-bottom: var(--space-6); }
+  .prose :global(h2) { font-size: var(--text-xl); font-weight: 300; letter-spacing: var(--tracking-wide); color: var(--color-text); margin-top: var(--space-12); margin-bottom: var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+  .prose :global(h3) { font-size: var(--text-lg); font-weight: 400; color: var(--color-text); margin-top: var(--space-8); margin-bottom: var(--space-3); }
+  .prose :global(strong) { color: var(--color-text); font-weight: 600; }
+  .prose :global(ul), .prose :global(ol) { padding-left: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-6); }
+  .prose :global(li) { color: var(--color-text-muted); line-height: 1.9; }
+  .prose :global(a) { color: var(--color-main); border-bottom: 1px solid var(--color-border-bright); padding-bottom: 1px; }
+  .prose :global(a:hover) { color: var(--color-main-light); border-color: var(--color-main); text-decoration: none; }
+  .prose :global(img) { max-width: 100%; height: auto; border-radius: var(--radius-sm); margin-block: var(--space-6); }
+
+  .article-related { margin-top: var(--space-12); padding-top: var(--space-8); border-top: 1px solid var(--color-border); }
+  .article-related h2 { color: var(--color-text-muted); margin-bottom: var(--space-4); }
+  .article-related ul { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+  .article-footer { margin-top: var(--space-16); padding-top: var(--space-8); border-top: 1px solid var(--color-border); }
+
+  @media (max-width: 640px) { .article-wrap { padding-block: var(--space-8) var(--space-16); } }
+</style>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
+import NewsTabs from '@components/NewsTabs.astro';
 import { sortedMedia } from '@lib/media';
 
 interface Props { lang: 'ja' | 'en' }
@@ -33,6 +34,7 @@ const t = {
   lang={isEn ? 'en' : undefined}
 >
   <div class="container page-wrap">
+    <NewsTabs lang={lang} current="media" />
 
     <header class="page-header">
       <span class="accent-line"></span>
