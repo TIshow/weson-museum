@@ -95,7 +95,7 @@ const t = useTranslations(lang);
 （`LOCALE_META` / `ui.ts` の辞書 / `content/config.ts` の `i18nText`）。
 hreflang・`og:locale:alternate`・言語スイッチャー・nav は `LOCALES` から自動生成されるので手当て不要。
 
-既存ページ（Home / About / Exhibitions / ARTLINK / Media / News）はまだ `isEn` 三項が残っている。
+既存ページ（Home / About / Exhibitions / ARTLINK）はまだ `isEn` 三項が残っている（News / Media は辞書へ移行済み）。
 コピー刷新のタイミングで `src/i18n/ui.ts` へ移すこと。
 
 言語を増やす手順は `docs/artists-content.md` の「言語を追加する」を参照。
@@ -113,6 +113,14 @@ tags: ["タグ"]
 draft: false
 ---
 ```
+
+**読みもの（Journal）**: `src/content/journal/*.md`（英語は `journal-en/` に同じ slug で置く。無ければ日本語版を出す）
+
+ニュース（告知・報告）とは分け、時間が経っても読まれる記事を置く。`category` は `interview` / `case` / `guide` / `essay`。
+末尾の関連ページは `related: [{ path: "/artists/xxx/", label: "見出し" }]`。読んだ人を作家ページ・ARTLINK・Services へ送るのがこの欄の役目。
+
+**Services（一緒にできること）**: `src/data/services.ts`。実際に提供できることと公開済みの数字だけを書く。
+作品販売の代行や価格は参加作家の了承が取れるまで書かない（issue #20）。ARTLINK の回数とメディア掲載数はデータから自動で数える。
 
 **メディア掲載**: `src/data/media.json`（配列形式、Content Collections ではない）
 
@@ -203,6 +211,9 @@ works:
 | `pages/exhibitions.astro` | `/exhibitions/` | 常設4館詳細・VRChatリンク |
 | `pages/artlink.astro` | `/artlink/` | ARTLINK の企画全体の紹介（グローバルナビ・フッターに掲載） |
 | `pages/artlink/[year].astro` | `/artlink/[year]/` | ARTLINK の各回（会期・会場・参加作家・在廊・報告。Content Collections から自動生成） |
+| `pages/services.astro` | `/services/` | 一緒にできること（中身は `src/data/services.ts`） |
+| `pages/journal/index.astro` | `/journal/` | 読みもの一覧（インタビュー・事例・手引き・コラム） |
+| `pages/journal/[slug].astro` | `/journal/[slug]/` | 読みもの詳細（Content Collections から自動生成） |
 | `pages/news/index.astro` | `/news/` | ニュース一覧 |
 | `pages/news/[slug].astro` | `/news/[slug]/` | ニュース詳細（Content Collections から自動生成） |
 | `pages/media.astro` | `/media/` | メディア掲載一覧 |
@@ -240,8 +251,8 @@ works:
 ## 注意事項
 
 - `--space-10` はデザイントークンに**存在しない**（`--space-8` または `--space-12` を使う）
-- ヘッダーのナビは7項目で、既定の間隔だと約 986px 必要。`BaseLayout.astro` で 1100px / 900px / 760px ごとに段階的に詰めて 641px 以上で1行に収めている。項目を増やすときは各幅ではみ出さないか確認する（640px 以下はテキストナビ非表示）
-- スマホ（640px 以下）のメニューは Popover API（`popover` 属性）で実装している。JS 不要で、Escape・外側タップで閉じ、閉じるとフォーカスが開閉ボタンに戻る。未対応ブラウザではボタンを出さず（`@supports selector(:popover-open)`）、フッターのナビで移動する
+- ヘッダーのナビは8項目（Artists / ARTLINK / Exhibitions / Services / Journal / News / About / Contact）。News は `/news/` と `/media/` の両方を含み、両ページ上部のタブ（`NewsTabs.astro`）で行き来する。Media はナビから外し、フッターと Services ページからリンクする。1100px / 900px / 760px ごとに段階的に詰め、**800px 以下ではハンバーガーメニュー**に切り替える。項目を増やすときは各幅ではみ出さないか確認する
+- 800px 以下のメニューは Popover API（`popover` 属性）で実装している。JS 不要で、Escape・外側タップで閉じ、閉じるとフォーカスが開閉ボタンに戻る。未対応ブラウザではボタンを出さず（`@supports selector(:popover-open)`）、フッターのナビで移動する
 - ナビの現在地は `aria-current="page"`。配下のページ（`/artlink/2026/` など）でもその項目が現在地になる
 - `aspect-ratio` と `min-height` を同じ要素に併用しないこと。`min-height` が比率を通じて最小幅に換算され、狭い画面ではみ出す（トップの ARTLINK バナーで発生済み）
 - グリッドの列は `1fr` ではなく `minmax(0, 1fr)` で書く。`1fr` は中身の最小幅より狭くならないため、折り返せない大きな文字（時刻表示など）があると列が押し広げられて画面からはみ出す（トップの VR 在廊ツアー欄で発生済み）
@@ -249,6 +260,8 @@ works:
 - 英語ページの内部リンクは必ず `/en/*` を向けること
 - `BaseLayout` に `lang="en"` を渡し忘れると nav リンクが日本語パスになる
 - news の Content Collections は配列 JSON ではなく 1ファイル = 1記事の Markdown 形式
+- ニュースと読みもの（Journal）の記事ページは共通の `ArticleLayout.astro` を使う。日英の振り分け（英語版が無ければ日本語版を出す）は `src/lib/articles.ts` の `getArticles()` に集約している
+- `/news/` と `/media/` の見出しとタブは `NewsSectionHeader.astro` に共通化している
 - artists は news と違い `type: 'data'` の YAML（Markdown ではない）。作品も同じファイルに入れる
 - 作家画像は `portrait`（3:4 縦）と `coverImage`（4:3 横）の**両方**を用意する。片方だけだと一覧か詳細のどちらかで切れる
 - Three.js の dynamic import パスは相対パス `'./three/GalleryScene'` を使う（絶対パス不可）

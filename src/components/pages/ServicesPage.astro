@@ -1,0 +1,306 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { localizedPath, pick, type Locale } from '@i18n/config';
+import { useTranslations } from '@i18n/ui';
+import { fixedRecords, offerings, partnersNote, processSteps } from '@data/services';
+import { getEditions } from '@lib/artlink';
+import { media } from '@lib/media';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = useTranslations(lang);
+const t = ui.services;
+
+// 回数と掲載数はデータから数える（増えたら自動で更新される）
+const editions = await getEditions();
+const records = [
+  ...fixedRecords.map(r => ({ value: r.value, label: pick(r.label, lang) })),
+  { value: String(editions.length), label: lang === 'ja' ? 'ARTLINK の開催回数' : 'ARTLINK editions held' },
+  { value: String(media.length), label: lang === 'ja' ? 'メディア掲載' : 'Press features' },
+];
+
+const items = offerings.map(o => ({
+  title: pick(o.title, lang),
+  body: pick(o.body, lang),
+  points: o.points.map(p => pick(p, lang)),
+  example: o.example && { label: pick(o.example.label, lang), href: localizedPath(lang, o.example.path) },
+}));
+
+const steps = processSteps.map(s => ({ title: pick(s.title, lang), body: pick(s.body, lang) }));
+const contactHref = localizedPath(lang, '/contact/');
+---
+
+<BaseLayout title={t.metaTitle} description={t.metaDescription} lang={lang}>
+  <section class="svc-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label={ui.common.breadcrumbAria}>
+        <ol>
+          <li><a href={localizedPath(lang, '/')}>{ui.common.home}</a></li>
+          <li aria-current="page">{t.title}</li>
+        </ol>
+      </nav>
+      <p class="svc-eyebrow mono-label">{t.eyebrow}</p>
+      <h1 class="svc-title">{t.title}</h1>
+      <p class="svc-lead">{t.lead}</p>
+      <a href={contactHref} class="btn btn-accent">{t.ctaButton}</a>
+    </div>
+  </section>
+
+  <!-- できること -->
+  <section class="svc-section" aria-labelledby="svc-offerings">
+    <div class="container">
+      <h2 id="svc-offerings" class="svc-heading">{t.offeringsHeading}</h2>
+      <ol class="svc-grid" role="list">
+        {items.map((item, i) => (
+          <li class="svc-card">
+            <span class="svc-num mono-label">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="svc-card-title">{item.title}</h3>
+            <p class="svc-card-body">{item.body}</p>
+            {item.points.length > 0 && (
+              <ul class="svc-points" role="list">
+                {item.points.map(p => <li>{p}</li>)}
+              </ul>
+            )}
+            {item.example && (
+              <a href={item.example.href} class="svc-example mono-label">{item.example.label} →</a>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 実績 -->
+  <section class="svc-section svc-section--tinted" aria-labelledby="svc-record">
+    <div class="container">
+      <h2 id="svc-record" class="svc-heading">{t.recordHeading}</h2>
+      <p class="svc-text">{t.recordLead}</p>
+      <dl class="svc-records">
+        {records.map(r => (
+          <div class="svc-record">
+            <dt class="svc-record-value">{r.value}</dt>
+            <dd class="svc-record-label">{r.label}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="svc-text">{pick(partnersNote, lang)}</p>
+      <div class="svc-links">
+        <a href={localizedPath(lang, '/media/')} class="btn btn-outline">{t.pressLink}</a>
+        <a href={localizedPath(lang, '/artlink/')} class="btn btn-outline">{t.artlinkLink}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 流れ -->
+  <section class="svc-section" aria-labelledby="svc-process">
+    <div class="container">
+      <h2 id="svc-process" class="svc-heading">{t.processHeading}</h2>
+      <ol class="svc-steps" role="list">
+        {steps.map((s, i) => (
+          <li class="svc-step">
+            <span class="svc-step-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="svc-step-title">{s.title}</h3>
+            <p class="svc-step-body">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="svc-cta" aria-labelledby="svc-cta">
+    <div class="container">
+      <span class="accent-line"></span>
+      <h2 id="svc-cta" class="svc-heading">{t.ctaHeading}</h2>
+      <p class="svc-text">{t.ctaBody}</p>
+      <a href={contactHref} class="btn btn-accent">{t.ctaButton}</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .svc-hero {
+    padding-block: var(--space-16);
+    border-bottom: 1px solid var(--color-border);
+    background:
+      radial-gradient(ellipse at 10% 0%, var(--color-main-glow) 0%, transparent 55%),
+      var(--color-bg);
+  }
+
+  .svc-eyebrow { color: var(--color-accent); margin-bottom: var(--space-4); }
+
+  .svc-title {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 200;
+    letter-spacing: var(--tracking-wider);
+    line-height: 1.2;
+    margin-bottom: var(--space-6);
+  }
+
+  .svc-lead {
+    max-width: var(--content-width);
+    line-height: 2;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-8);
+  }
+
+  .svc-section {
+    padding-block: var(--space-24);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .svc-section--tinted { background: var(--color-bg-1); }
+
+  .svc-heading {
+    font-size: var(--text-2xl);
+    font-weight: 300;
+    letter-spacing: var(--tracking-wide);
+    margin-bottom: var(--space-8);
+  }
+
+  .svc-text {
+    max-width: var(--content-width);
+    line-height: 2;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-8);
+  }
+
+  /* ---- できること ---- */
+  .svc-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .svc-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-8);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-1);
+  }
+
+  .svc-num { color: var(--color-accent); }
+
+  .svc-card-title {
+    font-size: var(--text-lg);
+    font-weight: 400;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .svc-card-body {
+    font-size: var(--text-sm);
+    line-height: 1.9;
+    color: var(--color-text-muted);
+  }
+
+  .svc-points {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--color-text);
+  }
+
+  .svc-points li::before {
+    content: '— ';
+    color: var(--color-main);
+  }
+
+  .svc-example {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    color: var(--color-main);
+  }
+
+  /* ---- 実績 ---- */
+  .svc-records {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+  }
+
+  .svc-record {
+    padding: var(--space-6);
+    border: 1px solid var(--color-border-bright);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+  }
+
+  .svc-record-value {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    font-weight: 200;
+    color: var(--color-accent);
+    line-height: 1.1;
+    margin-bottom: var(--space-2);
+  }
+
+  .svc-record-label {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  .svc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  /* ---- 流れ ---- */
+  .svc-steps {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .svc-step {
+    padding: var(--space-6);
+    border-top: 2px solid var(--color-main);
+    background: var(--color-bg-1);
+  }
+
+  .svc-step-num {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 200;
+    color: var(--color-main);
+    margin-bottom: var(--space-2);
+  }
+
+  .svc-step-title {
+    font-size: var(--text-base);
+    font-weight: 400;
+    margin-bottom: var(--space-2);
+  }
+
+  .svc-step-body {
+    font-size: var(--text-sm);
+    line-height: 1.8;
+    color: var(--color-text-muted);
+  }
+
+  /* ---- CTA ---- */
+  .svc-cta {
+    padding-block: var(--space-24);
+  }
+
+  .svc-cta .accent-line { margin-bottom: var(--space-6); }
+
+  @media (max-width: 640px) {
+    .svc-hero { padding-block: var(--space-12); }
+    .svc-section, .svc-cta { padding-block: var(--space-16); }
+    .svc-card { padding: var(--space-6); }
+  }
+</style>

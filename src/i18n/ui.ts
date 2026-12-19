@@ -8,6 +8,8 @@ export interface UIStrings {
   nav: {
     artists: string;
     artlink: string;
+    services: string;
+    journal: string;
     exhibitions: string;
     news: string;
     media: string;
@@ -24,9 +26,10 @@ export interface UIStrings {
     sub: {
       artists: string;
       artlink: string;
+      services: string;
+      journal: string;
       exhibitions: string;
       news: string;
-      media: string;
       about: string;
       contact: string;
     };
@@ -156,12 +159,74 @@ export interface UIStrings {
     viewEdition: string;
     archiveIntro: string;
   };
+  /** /news/ の一覧 */
+  news: {
+    eyebrow: string;
+    title: string;
+    metaTitle: string;
+    metaDescription: string;
+    /** {n} = 件数 */
+    count: string;
+  };
+  /** /media/ の一覧 */
+  media: {
+    eyebrow: string;
+    title: string;
+    metaTitle: string;
+    metaDescription: string;
+    count: string;
+    print: string;
+    external: string;
+  };
+  /** 記事ページ（ニュース・読みもの共通） */
+  article: {
+    /** {date} = 更新日 */
+    updated: string;
+    /** en のみ: 英語版が無く日本語の本文を出しているときの注記 */
+    jaOnlyNote: string;
+    backToNews: string;
+    backToJournal: string;
+  };
+  /** /news/ と /media/ の上部のタブ */
+  newsTabs: {
+    aria: string;
+    news: string;
+    media: string;
+  };
+  journal: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    metaTitle: string;
+    metaDescription: string;
+    empty: string;
+    categories: { interview: string; case: string; guide: string; essay: string };
+    related: string;
+  };
+  services: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    metaTitle: string;
+    metaDescription: string;
+    offeringsHeading: string;
+    recordHeading: string;
+    recordLead: string;
+    pressLink: string;
+    artlinkLink: string;
+    processHeading: string;
+    ctaHeading: string;
+    ctaBody: string;
+    ctaButton: string;
+  };
 }
 
 const ja: UIStrings = {
   nav: {
     artists: 'Artists',
     artlink: 'ARTLINK',
+    services: 'Services',
+    journal: 'Journal',
     exhibitions: 'Exhibitions',
     news: 'News',
     media: 'Media',
@@ -175,9 +240,10 @@ const ja: UIStrings = {
     sub: {
       artists: '参加作家',
       artlink: 'VR 総合美術展',
+      services: '一緒にできること',
+      journal: '読みもの',
       exhibitions: '常設展示',
-      news: 'お知らせ',
-      media: 'メディア掲載',
+      news: 'お知らせ・メディア掲載',
       about: '美術館について',
       contact: 'お問い合わせ',
     },
@@ -300,12 +366,67 @@ const ja: UIStrings = {
     viewEdition: '{title} を見る',
     archiveIntro: '各回の会期・会場・参加作家・在廊・報告を、年ごとのページにまとめています。',
   },
+  news: {
+    eyebrow: 'News & Reports',
+    title: 'News',
+    metaTitle: 'News — WESON MUSEUM',
+    metaDescription: 'WESON MUSEUMのお知らせ・活動報告・展示情報などをお届けします。',
+    count: '{n}件',
+  },
+  media: {
+    eyebrow: 'Press & Media',
+    title: 'メディア掲載',
+    metaTitle: 'メディア掲載 — WESON MUSEUM',
+    metaDescription: 'WESON MUSEUMのメディア掲載一覧。Web記事・雑誌・新聞など各種メディアへの掲載情報です。',
+    count: '{n}件',
+    print: '紙媒体',
+    external: '外部リンク',
+  },
+  article: {
+    updated: '更新: {date}',
+    jaOnlyNote: '',
+    backToNews: '← News 一覧へ',
+    backToJournal: '← 読みもの一覧へ',
+  },
+  newsTabs: {
+    aria: 'News の種類',
+    news: 'お知らせ',
+    media: 'メディア掲載',
+  },
+  journal: {
+    eyebrow: 'Journal',
+    title: '読みもの',
+    lead: '作家へのインタビュー、VR 展示から生まれた出来事、VR で美術を楽しむための手引きなど、WESON MUSEUM の活動をより深く知っていただくための記事です。',
+    metaTitle: '読みもの（Journal） — WESON MUSEUM',
+    metaDescription: '作家インタビュー、事例、VRChat で美術を楽しむための手引きなど、WESON MUSEUM の読みもの。',
+    empty: '準備中です。',
+    categories: { interview: 'インタビュー', case: '事例', guide: '手引き', essay: 'コラム' },
+    related: '関連ページ',
+  },
+  services: {
+    eyebrow: 'Services',
+    title: '一緒にできること',
+    lead: 'WESON MUSEUM は、VRChat 上の常設美術館と、年に数回の企画展 ARTLINK を運営しています。その場と経験を使って、美術団体・ギャラリー・企業・教育機関・作家の皆さまと、展覧会の開催や作品の紹介を一緒に行っています。',
+    metaTitle: '一緒にできること（Services） — WESON MUSEUM',
+    metaDescription: 'VR 展覧会の共同開催、リアル展示との同時開催、作品の記録、作家の紹介、国際交流など、WESON MUSEUM と一緒にできること。',
+    offeringsHeading: 'できること',
+    recordHeading: 'これまでの実績',
+    recordLead: '2021年の開館以来、VR 空間での展示と、作家と鑑賞者が直接話せる場を続けてきました。',
+    pressLink: 'メディア掲載の一覧へ',
+    artlinkLink: 'ARTLINK の各回の記録へ',
+    processHeading: 'ご相談からの流れ',
+    ctaHeading: 'まずはご相談ください',
+    ctaBody: '目的や規模、時期が決まっていなくても構いません。内容に応じて進め方とお見積りをご提案します。',
+    ctaButton: 'お問い合わせ',
+  },
 };
 
 const en: UIStrings = {
   nav: {
     artists: 'Artists',
     artlink: 'ARTLINK',
+    services: 'Services',
+    journal: 'Journal',
     exhibitions: 'Exhibitions',
     news: 'News',
     media: 'Media',
@@ -319,9 +440,10 @@ const en: UIStrings = {
     sub: {
       artists: 'Participating artists',
       artlink: 'Group VR art exhibition',
+      services: 'What we can do together',
+      journal: 'Stories and guides',
       exhibitions: 'Permanent galleries',
-      news: 'Announcements',
-      media: 'Press coverage',
+      news: 'Announcements and press',
       about: 'About the museum',
       contact: 'Get in touch',
     },
@@ -444,6 +566,59 @@ const en: UIStrings = {
     latestEyebrow: 'Latest edition',
     viewEdition: 'View {title}',
     archiveIntro: 'Each edition has its own page with dates, venues, artists, artist talks, and the exhibition report.',
+  },
+  news: {
+    eyebrow: 'News & Reports',
+    title: 'News',
+    metaTitle: 'News — WESON MUSEUM',
+    metaDescription: 'News, activity reports, and exhibition information from WESON MUSEUM.',
+    count: '{n} articles',
+  },
+  media: {
+    eyebrow: 'Press & Media',
+    title: 'Press & Media',
+    metaTitle: 'Press & Media — WESON MUSEUM',
+    metaDescription: 'Press coverage and media features of WESON MUSEUM. Web articles, magazines, and newspapers.',
+    count: '{n} items',
+    print: 'Print',
+    external: 'External link',
+  },
+  article: {
+    updated: 'Updated: {date}',
+    jaOnlyNote: 'This article is available in Japanese only.',
+    backToNews: '← All news',
+    backToJournal: '← All articles',
+  },
+  newsTabs: {
+    aria: 'News sections',
+    news: 'Announcements',
+    media: 'Press & Media',
+  },
+  journal: {
+    eyebrow: 'Journal',
+    title: 'Journal',
+    lead: 'Interviews with artists, stories that grew out of VR exhibitions, and guides to enjoying art in VR — articles for getting to know WESON MUSEUM more deeply.',
+    metaTitle: 'Journal — WESON MUSEUM',
+    metaDescription: 'Artist interviews, case stories, and guides to enjoying art on VRChat, from WESON MUSEUM.',
+    empty: 'Coming soon.',
+    categories: { interview: 'Interview', case: 'Case', guide: 'Guide', essay: 'Essay' },
+    related: 'Related pages',
+  },
+  services: {
+    eyebrow: 'Services',
+    title: 'What we can do together',
+    lead: 'WESON MUSEUM runs a permanent art museum on VRChat and ARTLINK, a group exhibition held several times a year. Drawing on that venue and experience, we work with art associations, galleries, companies, educational institutions, and artists to hold exhibitions and introduce their work.',
+    metaTitle: 'Services — WESON MUSEUM',
+    metaDescription: 'Co-hosting VR exhibitions, hybrid shows with physical galleries, documenting works, introducing artists, and international exchange — what you can do with WESON MUSEUM.',
+    offeringsHeading: 'What we offer',
+    recordHeading: 'Track record',
+    recordLead: 'Since opening in 2021, we have kept running VR exhibitions and a space where artists and viewers can talk directly.',
+    pressLink: 'See press coverage',
+    artlinkLink: 'See the record of each ARTLINK edition',
+    processHeading: 'How it works',
+    ctaHeading: 'Get in touch',
+    ctaBody: 'You do not need to have the purpose, scale, or timing decided. We will propose how to proceed, with an estimate, based on what you have in mind.',
+    ctaButton: 'Contact us',
   },
 };
 

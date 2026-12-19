@@ -1,0 +1,79 @@
+---
+import ArticleLayout from '@components/ArticleLayout.astro';
+import { localizedPath, type Locale } from '@i18n/config';
+import { useTranslations } from '@i18n/ui';
+import { articlePath, type Article } from '@lib/articles';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  lang: Locale;
+  entry: Article;
+  jaOnly: boolean;
+}
+
+const { lang, entry, jaOnly } = Astro.props;
+const ui = useTranslations(lang);
+const t = ui.journal;
+const d = (entry as CollectionEntry<'journal'>).data;
+const { Content } = await entry.render();
+
+const related = d.related.map(r => ({ label: r.label, href: localizedPath(lang, r.path) }));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.pubDate.toISOString(),
+  ...(d.updatedDate && { dateModified: d.updatedDate.toISOString() }),
+  url: new URL(articlePath('journal', lang, entry.slug), Astro.site).toString(),
+  ...(d.ogImage && { image: new URL(d.ogImage, Astro.site).toString() }),
+  publisher: { '@id': 'https://weson-museum.com/#organization' },
+  inLanguage: jaOnly ? 'ja' : lang,
+  keywords: d.tags.join(', '),
+};
+---
+
+<ArticleLayout
+  lang={lang}
+  title={d.title}
+  description={d.description}
+  pubDate={d.pubDate}
+  updatedDate={d.updatedDate}
+  labels={[t.categories[d.category]]}
+  ogImage={d.ogImage}
+  index={{ label: t.title, href: localizedPath(lang, '/journal/'), backLabel: ui.article.backToJournal }}
+  jaOnly={jaOnly}
+  jsonLd={jsonLd}
+>
+  <Content />
+
+  {related.length > 0 && (
+    <aside slot="after" class="article-related" aria-labelledby="related-heading">
+      <h2 id="related-heading" class="mono-label">{t.related}</h2>
+      <ul role="list">
+        {related.map(r => <li><a href={r.href}>{r.label} →</a></li>)}
+      </ul>
+    </aside>
+  )}
+</ArticleLayout>
+
+<style>
+  .article-related {
+    margin-top: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .article-related h2 {
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-4);
+  }
+
+  .article-related ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+</style>

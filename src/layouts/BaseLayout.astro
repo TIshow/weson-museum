@@ -27,20 +27,31 @@ const t = useTranslations(lang);
 const meta = LOCALE_META[lang];
 
 // ナビ項目はここだけで定義する。ページを増やすときは 1 行足せばヘッダ・フッター両方に反映される。
+// News は「お知らせ」と「メディア掲載」をまとめた項目（/news/ と /media/ をタブで行き来する）
 const navItems = [
   { label: t.nav.artists, sub: t.nav.sub.artists, path: '/artists/' },
   { label: t.nav.artlink, sub: t.nav.sub.artlink, path: '/artlink/' },
   { label: t.nav.exhibitions, sub: t.nav.sub.exhibitions, path: '/exhibitions/' },
-  { label: t.nav.news, sub: t.nav.sub.news, path: '/news/' },
-  { label: t.nav.media, sub: t.nav.sub.media, path: '/media/' },
+  { label: t.nav.services, sub: t.nav.sub.services, path: '/services/' },
+  { label: t.nav.journal, sub: t.nav.sub.journal, path: '/journal/' },
+  { label: t.nav.news, sub: t.nav.sub.news, path: '/news/', also: ['/media/'] },
   { label: t.nav.about, sub: t.nav.sub.about, path: '/about/' },
   { label: t.nav.contact, sub: t.nav.sub.contact, path: '/contact/' },
-].map(item => ({
-  ...item,
-  href: localizedPath(lang, item.path),
-  // 配下のページ（/artists/xxx/ や /artlink/2026/）でも、その項目を現在地として示す
-  current: stripLocale(Astro.url.pathname).startsWith(item.path),
-}));
+].map(item => {
+  const here = stripLocale(Astro.url.pathname);
+  return {
+    ...item,
+    href: localizedPath(lang, item.path),
+    // 配下のページ（/artists/xxx/ や /artlink/2026/）でも、その項目を現在地として示す
+    current: [item.path, ...(item.also ?? [])].some(p => here.startsWith(p)),
+  };
+});
+// フッターには Media も個別に出す（ナビから外したぶん、直接たどれるように）
+const footerItems = [
+  ...navItems.slice(0, 6),
+  { label: t.nav.media, path: '/media/', href: localizedPath(lang, '/media/') },
+  ...navItems.slice(6),
+];
 
 const homeHref = localizedPath(lang, '/');
 ---
@@ -162,7 +173,7 @@ const homeHref = localizedPath(lang, '/');
         <!-- サイト内ナビ -->
         <nav class="footer-nav" aria-label={t.nav.footerAria}>
           <ul role="list">
-            {navItems.map(item => (
+            {footerItems.map(item => (
               <li><a href={item.href}>{item.label}</a></li>
             ))}
           </ul>
@@ -484,7 +495,7 @@ const homeHref = localizedPath(lang, '/');
   }
 
   /* 開いたまま画面を広げたときは閉じた扱いにする（ヘッダーのナビが出るため） */
-  @media (min-width: 641px) {
+  @media (min-width: 801px) {
     .site-menu:popover-open { display: none; }
   }
 
@@ -632,9 +643,26 @@ const homeHref = localizedPath(lang, '/');
     .logo-text { font-size: 0.75rem; letter-spacing: var(--tracking-wide); }
   }
 
+  /* ナビは8項目あり、800px 以下では1行に収まらないので、ハンバーガーメニューに切り替える */
   @supports selector(:popover-open) {
-    @media (max-width: 640px) {
+    @media (max-width: 800px) {
       .menu-toggle { display: inline-flex; }
+    }
+  }
+
+  @media (max-width: 800px) {
+    /* テキストナビを非表示、言語スイッチャーとメニューボタンを残す */
+    .nav-links li:not(:last-child) {
+      display: none;
+    }
+
+    .nav-links {
+      margin-left: auto;
+      gap: var(--space-2);
+    }
+
+    .site-nav {
+      gap: var(--space-4);
     }
   }
 
@@ -647,23 +675,6 @@ const homeHref = localizedPath(lang, '/');
     .logo-text {
       font-size: 0.75rem;
       letter-spacing: var(--tracking-wide);
-    }
-
-    /* テキストナビを非表示、言語スイッチャーとメニューボタンを残す */
-    .nav-links li:not(:last-child) {
-      display: none;
-    }
-
-    .nav-links {
-      margin-left: auto;
-    }
-
-    .nav-links {
-      gap: var(--space-2);
-    }
-
-    .site-nav {
-      gap: var(--space-4);
     }
 
     /* ---- Footer mobile ---- */
