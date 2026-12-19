@@ -1,9 +1,9 @@
 ---
 import JournalArticlePage from '@components/pages/JournalArticlePage.astro';
-import { getJournal } from '@lib/journal';
+import { getArticles } from '@lib/articles';
 
 export async function getStaticPaths() {
-  const articles = await getJournal('en');
+  const articles = await getArticles('journal', 'en');
   return articles.map(({ entry, jaOnly }) => ({ params: { slug: entry.slug }, props: { entry, jaOnly } }));
 }
 

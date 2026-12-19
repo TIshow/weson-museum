@@ -2,7 +2,7 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { formatDate, localizedPath, type Locale } from '@i18n/config';
 import { useTranslations } from '@i18n/ui';
-import { getJournal, journalPath } from '@lib/journal';
+import { articlePath, getArticles } from '@lib/articles';
 import { assetUrl } from '@lib/assets';
 
 interface Props {
@@ -12,13 +12,13 @@ interface Props {
 const { lang } = Astro.props;
 const ui = useTranslations(lang);
 const t = ui.journal;
-const articles = (await getJournal(lang)).map(({ entry, jaOnly }) => ({
-  href: journalPath(lang, entry.slug),
+const articles = (await getArticles('journal', lang)).map(({ entry, jaOnly }) => ({
+  href: articlePath('journal', lang, entry.slug),
   title: entry.data.title,
   description: entry.data.description,
   date: formatDate(entry.data.pubDate, lang),
   iso: entry.data.pubDate.toISOString(),
-  category: t.categories[entry.data.category],
+  category: t.categories[(entry.data as { category: keyof typeof t.categories }).category],
   image: assetUrl(entry.data.ogImage),
   jaOnly,
 }));
@@ -54,7 +54,7 @@ const articles = (await getJournal(lang)).map(({ entry, jaOnly }) => ({
                 </span>
                 <span class="journal-card-title">{a.title}</span>
                 <span class="journal-card-desc">{a.description}</span>
-                {a.jaOnly && t.jaOnlyNote && <span class="journal-card-note mono-label">{t.jaOnlyNote}</span>}
+                {a.jaOnly && ui.article.jaOnlyNote && <span class="journal-card-note mono-label">{ui.article.jaOnlyNote}</span>}
               </span>
             </a>
           </li>

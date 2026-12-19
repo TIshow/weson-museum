@@ -1,100 +1,61 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import NewsTabs from '@components/NewsTabs.astro';
+import NewsSectionHeader from '@components/NewsSectionHeader.astro';
+import { fill, formatDate, type Locale } from '@i18n/config';
+import { useTranslations } from '@i18n/ui';
 import { sortedMedia } from '@lib/media';
 
-interface Props { lang: 'ja' | 'en' }
+interface Props {
+  lang: Locale;
+}
+
 const { lang } = Astro.props;
-const isEn = lang === 'en';
+const t = useTranslations(lang).media;
 
-const sorted = sortedMedia();
-
-const webCount   = sorted.filter(m => m.type === 'web').length;
-const printCount = sorted.filter(m => m.type === 'print').length;
-
-const locale = isEn ? 'en-US' : 'ja-JP';
-
-const t = {
-  title:       isEn ? 'Press & Media — WESON MUSEUM' : 'メディア掲載 — WESON MUSEUM',
-  description: isEn
-    ? 'Press coverage and media features of WESON MUSEUM. Web articles, magazines, and newspapers.'
-    : 'WESON MUSEUMのメディア掲載一覧。Web記事・雑誌・新聞など各種メディアへの掲載情報です。',
-  h1:          isEn ? 'Press & Media' : 'メディア掲載',
-  countUnit:   isEn ? 'items' : '件',
-  printLabel:  isEn ? 'Print' : '紙媒体',
-  extAriaLabel: isEn ? 'External link' : '外部リンク',
-  backLabel:   isEn ? '← Back to top' : '← トップへ戻る',
-  backHref:    isEn ? '/en/' : '/',
-};
+const items = sortedMedia().map(item => ({
+  ...item,
+  date: formatDate(new Date(item.date), lang),
+}));
+const webCount = items.filter(m => m.type === 'web').length;
+const printCount = items.filter(m => m.type === 'print').length;
 ---
 
-<BaseLayout
-  title={t.title}
-  description={t.description}
-  lang={isEn ? 'en' : undefined}
->
+<BaseLayout title={t.metaTitle} description={t.metaDescription} lang={lang}>
   <div class="container page-wrap">
-    <NewsTabs lang={lang} current="media" />
-
-    <header class="page-header">
-      <span class="accent-line"></span>
-      <div>
-        <p class="page-label mono-label">Press &amp; Media</p>
-        <h1>{t.h1}</h1>
-        <p class="page-summary">
-          <span>{sorted.length} {t.countUnit}</span>
-          <span class="summary-sep">/</span>
-          <span>Web <strong>{webCount}</strong></span>
-          <span class="summary-sep">/</span>
-          <span>{t.printLabel} <strong>{printCount}</strong></span>
-        </p>
-      </div>
-    </header>
+    <NewsSectionHeader lang={lang} current="media" eyebrow={t.eyebrow} title={t.title}>
+      <p class="page-summary">
+        <span>{fill(t.count, { n: items.length })}</span>
+        <span class="summary-sep">/</span>
+        <span>Web <strong>{webCount}</strong></span>
+        <span class="summary-sep">/</span>
+        <span>{t.print} <strong>{printCount}</strong></span>
+      </p>
+    </NewsSectionHeader>
 
     <ol class="media-list" reversed>
-      {sorted.map((item, i) => {
-        const formattedDate = new Date(item.date).toLocaleDateString(locale, {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        });
-
-        return (
-          <li class="media-row">
-            <span class="media-row-num mono-label">{String(sorted.length - i).padStart(2, '0')}</span>
-
-            <div class="media-row-body">
-              <div class="media-row-meta">
-                <span class={`media-type-badge media-type-badge--${item.type}`}>
-                  {item.type === 'web' ? 'Web' : t.printLabel}
-                </span>
-                <span class="media-row-outlet mono-label">{item.outlet}</span>
-                <span class="media-row-date mono-label">{formattedDate}</span>
-              </div>
-
-              {item.url ? (
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="media-row-title"
-                >
-                  {item.title}
-                  <span class="media-ext-icon" aria-label={t.extAriaLabel}>↗</span>
-                </a>
-              ) : (
-                <p class="media-row-title media-row-title--nolink">{item.title}</p>
-              )}
+      {items.map((item, i) => (
+        <li class="media-row">
+          <span class="media-row-num mono-label">{String(items.length - i).padStart(2, '0')}</span>
+          <div class="media-row-body">
+            <div class="media-row-meta">
+              <span class={`media-type-badge media-type-badge--${item.type}`}>
+                {item.type === 'web' ? 'Web' : t.print}
+              </span>
+              <span class="media-row-outlet mono-label">{item.outlet}</span>
+              <span class="media-row-date mono-label">{item.date}</span>
             </div>
-          </li>
-        );
-      })}
+            {item.url ? (
+              <a href={item.url} target="_blank" rel="noopener noreferrer" class="media-row-title">
+                {item.title}
+                <span class="media-ext-icon" aria-label={t.external}>↗</span>
+              </a>
+            ) : (
+              <p class="media-row-title media-row-title--nolink">{item.title}</p>
+            )}
+          </div>
+        </li>
+      ))}
     </ol>
-
-    <div class="back-link">
-      <a href={t.backHref} class="btn btn-outline">{t.backLabel}</a>
-    </div>
-
   </div>
 </BaseLayout>
 
@@ -105,27 +66,6 @@ const t = {
 
   @media (max-width: 640px) {
     .page-wrap { padding-block: var(--space-12) var(--space-16); }
-    h1 { font-size: var(--text-2xl); }
-    .page-header { margin-bottom: var(--space-12); }
-  }
-
-  .page-header {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-6);
-    margin-bottom: var(--space-16);
-  }
-
-  .page-label {
-    color: var(--color-main);
-    margin-bottom: var(--space-2);
-  }
-
-  h1 {
-    font-size: var(--text-3xl);
-    font-weight: 200;
-    letter-spacing: var(--tracking-wider);
-    margin-bottom: var(--space-4);
   }
 
   .page-summary {
@@ -155,7 +95,7 @@ const t = {
 
   .media-row {
     display: grid;
-    grid-template-columns: 3rem 1fr;
+    grid-template-columns: 3rem minmax(0, 1fr);
     gap: var(--space-6);
     align-items: start;
     padding-block: var(--space-6);
@@ -242,9 +182,5 @@ const t = {
     font-size: var(--text-sm);
     color: var(--color-main);
     flex-shrink: 0;
-  }
-
-  .back-link {
-    margin-top: var(--space-16);
   }
 </style>

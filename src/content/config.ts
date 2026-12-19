@@ -15,24 +15,6 @@ const newsSchema = z.object({
 const newsCollection = defineCollection({ type: 'content', schema: newsSchema });
 const newsEnCollection = defineCollection({ type: 'content', schema: newsSchema });
 
-// 展示のスキーマ
-const exhibitionsCollection = defineCollection({
-  type: 'content',
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    artist: z.string(),
-    startDate: z.date(),
-    endDate: z.date().optional(),
-    ongoing: z.boolean().default(false),
-    tags: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-    coverImage: z.string().optional(),
-    // 将来的に Three.js シーンを紐付けるためのフィールド
-    sceneId: z.string().optional(),
-  }),
-});
-
 // ------------------------------------------------------------
 // 作家（ARTLINK ARTISTS）
 // ------------------------------------------------------------
@@ -248,7 +230,6 @@ const journalEnCollection = defineCollection({ type: 'content', schema: journalS
 export const collections = {
   news: newsCollection,
   'news-en': newsEnCollection,
-  exhibitions: exhibitionsCollection,
   artists: artistsCollection,
   artlink: artlinkCollection,
   journal: journalCollection,

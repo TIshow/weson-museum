@@ -1,0 +1,46 @@
+---
+import ArticleLayout from '@components/ArticleLayout.astro';
+import { localizedPath, type Locale } from '@i18n/config';
+import { useTranslations } from '@i18n/ui';
+import { articlePath, type Article } from '@lib/articles';
+
+interface Props {
+  lang: Locale;
+  entry: Article;
+  jaOnly: boolean;
+}
+
+const { lang, entry, jaOnly } = Astro.props;
+const ui = useTranslations(lang);
+const d = entry.data;
+const { Content } = await entry.render();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.pubDate.toISOString(),
+  ...(d.updatedDate && { dateModified: d.updatedDate.toISOString() }),
+  url: new URL(articlePath('news', lang, entry.slug), Astro.site).toString(),
+  ...(d.ogImage && { image: new URL(d.ogImage, Astro.site).toString() }),
+  publisher: { '@id': 'https://weson-museum.com/#organization' },
+  inLanguage: jaOnly ? 'ja' : lang,
+  keywords: d.tags.join(', '),
+};
+---
+
+<ArticleLayout
+  lang={lang}
+  title={d.title}
+  description={d.description}
+  pubDate={d.pubDate}
+  updatedDate={d.updatedDate}
+  labels={d.tags}
+  ogImage={d.ogImage}
+  index={{ label: ui.news.title, href: localizedPath(lang, '/news/'), backLabel: ui.article.backToNews }}
+  jaOnly={jaOnly}
+  jsonLd={jsonLd}
+>
+  <Content />
+</ArticleLayout>

@@ -30,7 +30,6 @@ export interface UIStrings {
       journal: string;
       exhibitions: string;
       news: string;
-      media: string;
       about: string;
       contact: string;
     };
@@ -160,6 +159,34 @@ export interface UIStrings {
     viewEdition: string;
     archiveIntro: string;
   };
+  /** /news/ の一覧 */
+  news: {
+    eyebrow: string;
+    title: string;
+    metaTitle: string;
+    metaDescription: string;
+    /** {n} = 件数 */
+    count: string;
+  };
+  /** /media/ の一覧 */
+  media: {
+    eyebrow: string;
+    title: string;
+    metaTitle: string;
+    metaDescription: string;
+    count: string;
+    print: string;
+    external: string;
+  };
+  /** 記事ページ（ニュース・読みもの共通） */
+  article: {
+    /** {date} = 更新日 */
+    updated: string;
+    /** en のみ: 英語版が無く日本語の本文を出しているときの注記 */
+    jaOnlyNote: string;
+    backToNews: string;
+    backToJournal: string;
+  };
   /** /news/ と /media/ の上部のタブ */
   newsTabs: {
     aria: string;
@@ -175,9 +202,6 @@ export interface UIStrings {
     empty: string;
     categories: { interview: string; case: string; guide: string; essay: string };
     related: string;
-    backToIndex: string;
-    /** en のみ: 本文が日本語だけの記事の注記 */
-    jaOnlyNote: string;
   };
   services: {
     eyebrow: string;
@@ -220,7 +244,6 @@ const ja: UIStrings = {
       journal: '読みもの',
       exhibitions: '常設展示',
       news: 'お知らせ・メディア掲載',
-      media: 'メディア掲載',
       about: '美術館について',
       contact: 'お問い合わせ',
     },
@@ -343,6 +366,28 @@ const ja: UIStrings = {
     viewEdition: '{title} を見る',
     archiveIntro: '各回の会期・会場・参加作家・在廊・報告を、年ごとのページにまとめています。',
   },
+  news: {
+    eyebrow: 'News & Reports',
+    title: 'News',
+    metaTitle: 'News — WESON MUSEUM',
+    metaDescription: 'WESON MUSEUMのお知らせ・活動報告・展示情報などをお届けします。',
+    count: '{n}件',
+  },
+  media: {
+    eyebrow: 'Press & Media',
+    title: 'メディア掲載',
+    metaTitle: 'メディア掲載 — WESON MUSEUM',
+    metaDescription: 'WESON MUSEUMのメディア掲載一覧。Web記事・雑誌・新聞など各種メディアへの掲載情報です。',
+    count: '{n}件',
+    print: '紙媒体',
+    external: '外部リンク',
+  },
+  article: {
+    updated: '更新: {date}',
+    jaOnlyNote: '',
+    backToNews: '← News 一覧へ',
+    backToJournal: '← 読みもの一覧へ',
+  },
   newsTabs: {
     aria: 'News の種類',
     news: 'お知らせ',
@@ -357,8 +402,6 @@ const ja: UIStrings = {
     empty: '準備中です。',
     categories: { interview: 'インタビュー', case: '事例', guide: '手引き', essay: 'コラム' },
     related: '関連ページ',
-    backToIndex: '← 読みもの一覧へ',
-    jaOnlyNote: '',
   },
   services: {
     eyebrow: 'Services',
@@ -401,7 +444,6 @@ const en: UIStrings = {
       journal: 'Stories and guides',
       exhibitions: 'Permanent galleries',
       news: 'Announcements and press',
-      media: 'Press coverage',
       about: 'About the museum',
       contact: 'Get in touch',
     },
@@ -525,6 +567,28 @@ const en: UIStrings = {
     viewEdition: 'View {title}',
     archiveIntro: 'Each edition has its own page with dates, venues, artists, artist talks, and the exhibition report.',
   },
+  news: {
+    eyebrow: 'News & Reports',
+    title: 'News',
+    metaTitle: 'News — WESON MUSEUM',
+    metaDescription: 'News, activity reports, and exhibition information from WESON MUSEUM.',
+    count: '{n} articles',
+  },
+  media: {
+    eyebrow: 'Press & Media',
+    title: 'Press & Media',
+    metaTitle: 'Press & Media — WESON MUSEUM',
+    metaDescription: 'Press coverage and media features of WESON MUSEUM. Web articles, magazines, and newspapers.',
+    count: '{n} items',
+    print: 'Print',
+    external: 'External link',
+  },
+  article: {
+    updated: 'Updated: {date}',
+    jaOnlyNote: 'This article is available in Japanese only.',
+    backToNews: '← All news',
+    backToJournal: '← All articles',
+  },
   newsTabs: {
     aria: 'News sections',
     news: 'Announcements',
@@ -539,8 +603,6 @@ const en: UIStrings = {
     empty: 'Coming soon.',
     categories: { interview: 'Interview', case: 'Case', guide: 'Guide', essay: 'Essay' },
     related: 'Related pages',
-    backToIndex: '← All articles',
-    jaOnlyNote: 'This article is available in Japanese only.',
   },
   services: {
     eyebrow: 'Services',

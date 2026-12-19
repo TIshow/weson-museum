@@ -95,7 +95,7 @@ const t = useTranslations(lang);
 （`LOCALE_META` / `ui.ts` の辞書 / `content/config.ts` の `i18nText`）。
 hreflang・`og:locale:alternate`・言語スイッチャー・nav は `LOCALES` から自動生成されるので手当て不要。
 
-既存ページ（Home / About / Exhibitions / ARTLINK / Media / News）はまだ `isEn` 三項が残っている。
+既存ページ（Home / About / Exhibitions / ARTLINK）はまだ `isEn` 三項が残っている（News / Media は辞書へ移行済み）。
 コピー刷新のタイミングで `src/i18n/ui.ts` へ移すこと。
 
 言語を増やす手順は `docs/artists-content.md` の「言語を追加する」を参照。
@@ -260,6 +260,8 @@ works:
 - 英語ページの内部リンクは必ず `/en/*` を向けること
 - `BaseLayout` に `lang="en"` を渡し忘れると nav リンクが日本語パスになる
 - news の Content Collections は配列 JSON ではなく 1ファイル = 1記事の Markdown 形式
+- ニュースと読みもの（Journal）の記事ページは共通の `ArticleLayout.astro` を使う。日英の振り分け（英語版が無ければ日本語版を出す）は `src/lib/articles.ts` の `getArticles()` に集約している
+- `/news/` と `/media/` の見出しとタブは `NewsSectionHeader.astro` に共通化している
 - artists は news と違い `type: 'data'` の YAML（Markdown ではない）。作品も同じファイルに入れる
 - 作家画像は `portrait`（3:4 縦）と `coverImage`（4:3 横）の**両方**を用意する。片方だけだと一覧か詳細のどちらかで切れる
 - Three.js の dynamic import パスは相対パス `'./three/GalleryScene'` を使う（絶対パス不可）
